@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# Node / Netlify
+node_modules/
+.netlify/
+
+# OS
+.DS_Store
+.gstack/
