@@ -87,7 +87,7 @@ async def generate_card(req: GenerateCardRequest):
         try:
             profile = await asyncio.wait_for(
                 asyncio.to_thread(scrape_linkedin, req.linkedin_url),
-                timeout=4.0,
+                timeout=70.0,
             )
         except (asyncio.TimeoutError, Exception):
             profile = None

@@ -41,7 +41,7 @@ __all__ = ["scrape_linkedin"]
 
 # Total wall-clock budget for the whole call. The orchestrator runs ~20+ of
 # these concurrently behind a QR code, so we fail fast rather than hang.
-_TIMEOUT_SECONDS = 4.0
+_TIMEOUT_SECONDS = 60.0
 
 _BRIGHTDATA_ENDPOINT = "https://api.brightdata.com/request"
 _DEFAULT_ZONE = "web_unlocker1"
