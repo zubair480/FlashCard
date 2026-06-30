@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from compositor import composite_card
-from scrape import scrape_linkedin
+from scraper.scrape_linkedin import scrape_linkedin
 
 LEADS_CSV = Path(__file__).parent / "leads.csv"
 IMAGES_DIR = Path(__file__).parent / "images"
