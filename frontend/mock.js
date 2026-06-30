@@ -23,11 +23,46 @@ window.FLASHCARD_MOCK = (function () {
     return "Hero Unknown";
   }
 
+  // Build a QR code as a PNG data URL (mirrors the real backend, which
+  // composites a QR of the person's LinkedIn URL onto the card). Uses the
+  // vendored qrcode lib; returns null if anything goes wrong so the card
+  // still renders without it.
+  function makeQrDataUrl(text) {
+    try {
+      if (typeof window.QRCode === "undefined") return null;
+      const holder = document.createElement("div");
+      // eslint-disable-next-line no-new
+      new window.QRCode(holder, {
+        text: text,
+        width: 220,
+        height: 220,
+        colorDark: "#1a0b30",
+        colorLight: "#ffffff",
+        correctLevel: window.QRCode.CorrectLevel.M,
+      });
+      const canvas = holder.querySelector("canvas");
+      if (canvas) return canvas.toDataURL("image/png");
+      const img = holder.querySelector("img");
+      return img ? img.src : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   // A self-contained SVG "card" rendered to a data URI — stands in for
   // the RunPod Flash image so the result view looks real in the demo.
-  function cardDataUri(name, title, company, interest) {
+  function cardDataUri(name, title, company, interest, qrDataUrl) {
     const esc = (s) =>
       String(s).replace(/[<&>]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));
+    // QR badge bottom-right with a white backing — matches the real card.
+    const qr = qrDataUrl
+      ? `
+  <g>
+    <rect x="468" y="724" width="140" height="140" rx="14" fill="#ffffff"/>
+    <image href="${qrDataUrl}" x="478" y="734" width="120" height="120"/>
+    <text x="538" y="884" font-family="Inter, sans-serif" font-size="15" fill="#d9c2ff" text-anchor="middle" letter-spacing="1">SCAN TO CONNECT</text>
+  </g>`
+      : "";
     const svg = `
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="896" viewBox="0 0 640 896">
   <defs>
@@ -49,14 +84,14 @@ window.FLASHCARD_MOCK = (function () {
   <rect width="640" height="896" rx="36" fill="url(#bg)"/>
   <rect width="640" height="896" rx="36" fill="url(#glow)"/>
   <rect x="14" y="14" width="612" height="868" rx="28" fill="none" stroke="url(#foil)" stroke-width="4"/>
-  <text x="320" y="92" font-family="Space Grotesk, sans-serif" font-size="26" letter-spacing="8" fill="#e0c8ff" text-anchor="middle">⚡ FLASHCARD ⚡</text>
-  <circle cx="320" cy="360" r="150" fill="none" stroke="url(#foil)" stroke-width="3" opacity="0.6"/>
-  <text x="320" y="392" font-size="150" text-anchor="middle">🦸</text>
-  <text x="320" y="600" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="52" fill="#ffffff" text-anchor="middle">${esc(name)}</text>
-  <text x="320" y="650" font-family="Inter, sans-serif" font-size="26" fill="#d9c2ff" text-anchor="middle">${esc(title)}</text>
-  <text x="320" y="690" font-family="Inter, sans-serif" font-size="22" fill="#b89ae0" text-anchor="middle">${esc(company)}</text>
-  <rect x="120" y="760" width="400" height="2" fill="url(#foil)" opacity="0.5"/>
-  <text x="320" y="812" font-family="Inter, sans-serif" font-size="22" fill="#e0c8ff" text-anchor="middle" font-style="italic">${esc(interest)}</text>
+  <text x="320" y="88" font-family="Space Grotesk, sans-serif" font-size="26" letter-spacing="8" fill="#e0c8ff" text-anchor="middle">⚡ FLASHCARD ⚡</text>
+  <circle cx="320" cy="320" r="138" fill="none" stroke="url(#foil)" stroke-width="3" opacity="0.6"/>
+  <text x="320" y="350" font-size="138" text-anchor="middle">🦸</text>
+  <text x="320" y="540" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="52" fill="#ffffff" text-anchor="middle">${esc(name)}</text>
+  <text x="320" y="588" font-family="Inter, sans-serif" font-size="26" fill="#c084fc" text-anchor="middle">${esc(title)}</text>
+  <text x="320" y="626" font-family="Inter, sans-serif" font-size="22" fill="#818cf8" text-anchor="middle">@${esc(company)}</text>
+  <rect x="150" y="664" width="340" height="2" fill="url(#foil)" opacity="0.5"/>
+  <text x="320" y="704" font-family="Inter, sans-serif" font-size="22" fill="#e0c8ff" text-anchor="middle" font-style="italic">${esc(interest)}</text>${qr}
 </svg>`.trim();
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
@@ -69,8 +104,10 @@ window.FLASHCARD_MOCK = (function () {
         const title = payload.manual?.headline || "Legendary Builder";
         const company = payload.manual?.company || "RunPod Flash";
         const interest = payload.manual?.interest || "Shipping at hackathon speed";
+        // Same QR target the real backend uses: the LinkedIn URL, or a fallback.
+        const qrDataUrl = makeQrDataUrl(payload.linkedin_url || "https://flashcard.demo");
         resolve({
-          image_url: cardDataUri(name, title, company, interest),
+          image_url: cardDataUri(name, title, company, interest, qrDataUrl),
           name,
           title,
           company,

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlashCard — Event QR generator</title>
+  <!-- Vendored locally so this works with NO internet at the venue. -->
+  <script src="./qrcode.min.js"></script>
+  <style>
+    :root { --violet: #8b5cf6; --electric: #c026f0; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0; padding: 32px 20px;
+      background: #0d0717; color: #f4eefe;
+      display: flex; flex-direction: column; align-items: center; gap: 22px;
+    }
+    h1 { font-size: 1.4rem; margin: 0; }
+    p.note { color: #b8a9d4; max-width: 560px; text-align: center; margin: 0; font-size: 0.92rem; }
+    .row { display: flex; gap: 10px; width: 100%; max-width: 560px; }
+    input {
+      flex: 1; padding: 13px 14px; font-size: 1rem; border-radius: 10px;
+      border: 1px solid rgba(168,85,247,0.5); background: #160a26; color: #fff;
+    }
+    button {
+      padding: 13px 18px; font-size: 1rem; font-weight: 600; cursor: pointer;
+      border: none; border-radius: 10px; color: #fff;
+      background: linear-gradient(120deg, var(--violet), var(--electric));
+    }
+    #card {
+      background: #fff; padding: 28px; border-radius: 18px;
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+    }
+    #card .caption { color: #1a0b30; font-weight: 700; font-size: 1.1rem; letter-spacing: 0.02em; }
+    #qr { display: flex; }   /* qrcode.js injects a canvas/img here */
+    .url-echo { color: #7d6e9a; font-size: 0.8rem; word-break: break-all; max-width: 560px; text-align: center; }
+    .warn { color: #ff6b8a; }
+  </style>
+</head>
+<body>
+  <h1>⚡ FlashCard — Event QR</h1>
+  <p class="note">
+    Paste the <strong>live Netlify URL</strong> below and hit Generate. Then
+    <strong>Download PNG</strong> (or just screenshot the white card) and print it
+    big. Verify it's not localhost, a preview URL, or the mock before printing.
+  </p>
+
+  <div class="row">
+    <input id="url" type="url" placeholder="https://your-site.netlify.app" />
+    <button id="gen">Generate</button>
+  </div>
+  <p id="status" class="url-echo"></p>
+
+  <div id="card">
+    <div class="caption">SCAN TO FORGE YOUR HERO CARD</div>
+    <div id="qr"></div>
+  </div>
+
+  <button id="dl">Download PNG</button>
+
+  <script>
+    var qrBox = document.getElementById("qr");
+    var urlInput = document.getElementById("url");
+    var status = document.getElementById("status");
+    var qr = null;
+
+    function render(url) {
+      qrBox.innerHTML = "";
+      // Large + high error-correction so it scans from a few feet away.
+      qr = new QRCode(qrBox, {
+        text: url,
+        width: 520,
+        height: 520,
+        correctLevel: QRCode.CorrectLevel.H,
+        colorDark: "#0d0717",
+        colorLight: "#ffffff",
+      });
+      status.textContent = "Encoding: " + url;
+      if (/localhost|127\.0\.0\.1|--|deploy-preview|\.local/.test(url)) {
+        status.innerHTML = '<span class="warn">⚠ That looks like a local/preview URL — use the real Netlify URL for the event.</span>';
+      }
+    }
+
+    document.getElementById("gen").addEventListener("click", function () {
+      var url = urlInput.value.trim();
+      if (!url) { status.innerHTML = '<span class="warn">Enter the live URL first.</span>'; return; }
+      render(url);
+    });
+    urlInput.addEventListener("keydown", function (e) { if (e.key === "Enter") document.getElementById("gen").click(); });
+
+    document.getElementById("dl").addEventListener("click", function () {
+      var img = qrBox.querySelector("img") || qrBox.querySelector("canvas");
+      if (!img) { status.innerHTML = '<span class="warn">Generate a QR first.</span>'; return; }
+      var src = img.tagName === "IMG" ? img.src : img.toDataURL("image/png");
+      var a = document.createElement("a");
+      a.href = src; a.download = "flashcard-qr.png"; a.click();
+    });
+
+    // Allow ?url= to prefill for quick scripted generation.
+    var pre = new URLSearchParams(location.search).get("url");
+    if (pre) { urlInput.value = pre; render(pre); }
+  </script>
+</body>
+</html>
