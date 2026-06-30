@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0717" />
+  <title>FlashCard — Forge your hero card</title>
+  <meta name="description" content="Generate your personalized hero trading card in seconds." />
+
+  <!-- Open Graph so shared links look good -->
+  <meta property="og:title" content="FlashCard — Forge your hero card" />
+  <meta property="og:description" content="Generate your personalized hero trading card in seconds." />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <main class="shell">
+    <header class="masthead">
+      <div class="brandmark">
+        <span class="bolt" aria-hidden="true">⚡</span>
+        <span class="wordmark">FlashCard</span>
+      </div>
+      <h1 class="headline">Forge your <span class="grad">hero card</span></h1>
+      <p class="subhead">Drop your details. We'll mint a one-of-a-kind trading card you'll actually want to post.</p>
+    </header>
+
+    <!-- ============ FORM VIEW ============ -->
+    <section id="view-form" class="panel">
+      <form id="card-form" novalidate>
+        <label class="field">
+          <span class="field-label">Email <em>required</em></span>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            placeholder="you@company.com"
+            required
+          />
+          <span class="field-error" data-error-for="email"></span>
+        </label>
+
+        <div id="linkedin-block">
+          <label class="field">
+            <span class="field-label">LinkedIn URL <em>optional</em></span>
+            <input
+              id="linkedin_url"
+              name="linkedin_url"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="linkedin.com/in/your-handle"
+            />
+            <span class="field-error" data-error-for="linkedin_url"></span>
+          </label>
+        </div>
+
+        <button type="button" id="manual-toggle" class="toggle" aria-expanded="false" aria-controls="manual-fields">
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-text">No LinkedIn? Fill this in instead</span>
+        </button>
+
+        <div id="manual-fields" class="manual" hidden>
+          <label class="field">
+            <span class="field-label">Headline</span>
+            <input id="headline" name="headline" type="text" placeholder="Builder of impossible things" autocomplete="off" />
+            <span class="field-error" data-error-for="headline"></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Company</span>
+            <input id="company" name="company" type="text" placeholder="Acme Labs" autocomplete="organization" />
+            <span class="field-error" data-error-for="company"></span>
+          </label>
+          <label class="field">
+            <span class="field-label">One interest</span>
+            <input id="interest" name="interest" type="text" placeholder="Late-night kernel hacking" autocomplete="off" />
+            <span class="field-error" data-error-for="interest"></span>
+          </label>
+        </div>
+
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+
+        <button type="submit" id="submit-btn" class="cta">
+          <span class="cta-label">Generate my card</span>
+        </button>
+        <p class="reassure">Takes a few seconds. No spam, ever.</p>
+      </form>
+    </section>
+
+    <!-- ============ LOADING VIEW ============ -->
+    <section id="view-loading" class="panel center" hidden>
+      <div class="forge">
+        <div class="forge-card">
+          <div class="shimmer"></div>
+        </div>
+      </div>
+      <p class="loading-text" id="loading-text">Forging your hero card…</p>
+      <p class="loading-sub">Summoning pixels from the RunPod Flash GPUs.</p>
+    </section>
+
+    <!-- ============ RESULT VIEW ============ -->
+    <section id="view-result" class="panel center" hidden>
+      <div class="result-card">
+        <img id="result-img" alt="Your personalized hero trading card" />
+      </div>
+      <div class="result-meta">
+        <p class="result-name" id="result-name"></p>
+        <p class="result-title" id="result-title"></p>
+      </div>
+      <div class="actions">
+        <button type="button" id="share-btn" class="cta">
+          <span class="cta-label">Share</span>
+        </button>
+        <a id="download-btn" class="cta ghost" download="flashcard.png">
+          <span class="cta-label">Download</span>
+        </a>
+      </div>
+      <button type="button" id="again-btn" class="linkbtn">Make another</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Built at RunPod Flash Hack Day</span>
+  </footer>
+
+  <script src="./config.js"></script>
+  <script src="./mock.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

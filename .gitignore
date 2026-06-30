@@ -1,9 +1,20 @@
+# Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-.env
-.venv
+.venv/
 venv/
+.env
+
+# Node / Netlify
+node_modules/
+.netlify/
+
+# OS
+.DS_Store
+.gstack/
+
+# Project-specific
 images/
 *.csv

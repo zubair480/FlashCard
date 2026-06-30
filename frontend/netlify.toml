@@ -1,0 +1,22 @@
+# Static site — no build step. Publish this folder as-is.
+[build]
+  publish = "."
+  command = ""
+
+# SPA-style: there's only one page, but keep a clean fallback.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Long-cache static assets; index.html stays fresh so config flips take effect.
+[[headers]]
+  for = "/styles.css"
+  [headers.values]
+    Cache-Control = "public, max-age=600"
