@@ -1,4 +1,4 @@
-FROM runpod/base:0.7.0-cuda12.4.1
+FROM runpod/base:1.0.7-cuda1281-ubuntu2204
 WORKDIR /app
 
 COPY requirements.txt .
