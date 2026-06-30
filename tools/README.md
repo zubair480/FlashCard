@@ -36,12 +36,37 @@ no argument to revert to the mock. Commit + redeploy after.
 (Per-visit override without redeploying: `?mock=0` forces real, `?mock=1` forces
 mock — handy for spot-checks.)
 
-## 3. Deploy to Netlify  ⚠ needs Netlify login
+## 3. Serve the frontend locally (local-only mode)
 
+Backend reachable at `http://localhost:8000` (or whatever port the teammate
+reports). Two ways to serve, depending on CORS:
+
+**Option A — simplest (needs CORS on the orchestrator):**
+```bash
+bash tools/set-backend.sh http://localhost:8000     # flip off mock
+cd frontend && python3 -m http.server 8042          # serve at :8042
+```
+Because the page (`:8042`) and backend (`:8000`) are different origins, the
+**orchestrator must send CORS headers** or the browser blocks the POST (curl
+will still work — this fails only in the browser). FastAPI one-liner for the
+teammate:
+```python
+from fastapi.middleware.cors import CORSMiddleware
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+```
+
+**Option B — zero-CORS, recommended (nothing to change on the backend):**
+```bash
+bash tools/set-backend.sh --proxy                   # same-origin mode
+python3 tools/serve-local.py http://localhost:8000  # serves :8042, proxies /generate-card
+```
+`serve-local.py` serves `frontend/` and forwards `POST /generate-card` to the
+backend, so the browser sees one origin. Returns a clean 502 JSON if the backend
+is down.
+
+### Deploy to Netlify  (deferred — public deploy only)
 `frontend/netlify.toml` already encodes base dir + empty build + publish.
-
-- **Dashboard:** New site → import this repo → set **base directory** to
-  `frontend` → deploy. Grab the `*.netlify.app` URL.
+- **Dashboard:** import repo → base directory `frontend` → deploy.
 - **CLI:** `npm i -g netlify-cli && netlify login && netlify deploy --prod --dir frontend`
 
 ## 4. Phone test checklist  ⚠ needs a physical phone

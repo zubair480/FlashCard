@@ -11,13 +11,18 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CONFIG="$ROOT/frontend/config.js"
 
 URL="${1:-}"
-# Trim any trailing slash so API_BASE + "/generate-card" is clean.
-URL="${URL%/}"
 
-if [ -z "$URL" ]; then
+if [ "$URL" = "--proxy" ]; then
+  # Same-origin mode: backend reached through tools/serve-local.py, no CORS.
+  USE_MOCK="false"
+  URL=""
+  echo "Proxy/same-origin mode: USE_MOCK=false, API_BASE=\"\" (serve via tools/serve-local.py)."
+elif [ -z "$URL" ]; then
   USE_MOCK="true"
   echo "No URL given — reverting to mock (USE_MOCK=true)."
 else
+  # Trim any trailing slash so API_BASE + "/generate-card" is clean.
+  URL="${URL%/}"
   USE_MOCK="false"
   case "$URL" in
     https://*|http://*) ;;
